@@ -17,7 +17,7 @@ jobs:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/tick")
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -H "Authorization: Bearer $CRON_SECRET" -H "X-Detak-Source: github-actions" "$APP_URL/api/cron/tick")
           echo "tick: $code"
           test "$code" = "200"
       - name: Pemantau luar (/api/health)
