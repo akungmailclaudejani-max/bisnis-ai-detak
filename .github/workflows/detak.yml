@@ -1,0 +1,30 @@
+name: detak
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: detak
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Detak penjadwal (/api/cron/tick)
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/tick")
+          echo "tick: $code"
+          test "$code" = "200"
+      - name: Pemantau luar (/api/health)
+        if: always()
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$APP_URL/api/health")
+          echo "health: $code"
+          test "$code" = "200"
